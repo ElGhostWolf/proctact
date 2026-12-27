@@ -6,6 +6,15 @@ ProcTact is a local, open-source Windows performance assistant. Choose a game, o
 
 > Alpha release: automated logic tests have passed. A Windows x64 portable build passed its packaged smoke test (bundled runtime, locale, tray import and icon extraction). Real priority changes, tray interaction and the bilingual GUI still require hands-on validation. No real FPS improvement has been measured.
 
+## Download for Windows x64
+
+[**Download ProcTact v0.6.0-alpha (portable ZIP)**](https://github.com/ElGhostWolf/proctact/releases/download/v0.6.0-alpha/ProcTact-windows-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha)
+
+1. Extract the entire ZIP to a folder.
+2. Open `ProcTact\ProcTact.exe`. Keep the `_internal` folder next to the executable.
+
+No Python installation, installer, or command prompt is required. The executable is unsigned; don't disable Windows security protections. This is an alpha, not a verified FPS boost.
+
 ## Features
 
 - Launcher-inspired interface with English and Spanish language switcher, runtime statistics and a searchable desktop app library with locally extracted icons.
@@ -26,11 +35,11 @@ ProcTact is a local, open-source Windows performance assistant. Choose a game, o
 
 Run `build-portable.bat` once on Windows. It installs PyInstaller in the virtual environment, runs tests, builds `dist\ProcTact\ProcTact.exe` with no console and smoke-checks the bundled runtime. Keep the **entire `dist\ProcTact` directory**, including dependencies, together. The built app can run on compatible Windows PCs without Python installed. The unsigned alpha is not a code-signed release; don't disable OS protections to run it.
 
-[PyInstaller is not a cross-compiler](https://pyinstaller.org/en/stable/). This repository contains the source. A Windows portable build can be downloaded from a successful Actions run or from Releases when a pre-release is published.
+[PyInstaller is not a cross-compiler](https://pyinstaller.org/en/stable/). This repository contains the source. The published [Windows portable alpha](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha) was built and tested by GitHub Actions.
 
 ## GitHub Actions
 
-The included `.github/workflows/windows.yml` runs tests on Windows, builds an x64 portable executable, checks the packaged Tcl runtime, dependencies, both languages and icon extraction, then uploads a portable ZIP with SHA-256 and a smoke report. It supports manual runs (Actions → Test and build Windows portable → Run workflow) and branch/tag builds. It does not publish Releases automatically. Download the artifact from a successful run. This workflow has not yet been executed; check actual Windows CI results before distributing an executable.
+The included `.github/workflows/windows.yml` runs tests on Windows, builds an x64 portable executable, checks the packaged Tcl runtime, dependencies, both languages and icon extraction, then uploads a portable ZIP with SHA-256 and a smoke report. It supports manual runs (Actions → Test and build Windows portable → Run workflow) and branch/tag builds. The [successful Windows CI run](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088) passed 32 tests and the packaged smoke test. A separate publishing workflow verified the ZIP and checksum and attached them to the v0.6.0-alpha pre-release. The regular build workflow uploads artifacts rather than publishing a release.
 
 ## How to use
 
@@ -49,7 +58,7 @@ py -m venv .venv
 
 The examples are synthetic data, not results from a physical PC. CPU is normalized across logical cores; RAM working set does not mean reclaimable memory, and process I/O does not necessarily equal physical disk throughput. The A/B importer expects one process/swap-chain group per run and a matching time column. Average FPS uses the mean frame interval; 1% low uses the mean of the slowest 1%; P99 uses nearest rank. Presented FPS may differ from rendered/native FPS. Repeat matched runs and report limitations.
 
-Current validation: 32 automated tests and source-level smoke test passed on Linux; the tests simulate all priority changes. A local Windows x64 build passed its packaged smoke test (`frozen=true`, Tcl 8.6.15, language switch, Windows tray backend and executable icon). Interactive GUI/tray and real priority rollback still need validation. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
+Current validation: 32 automated tests passed on Linux and [Windows CI](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088); the tests simulate all priority changes. A source-level smoke test also passed on Linux. A local Windows x64 build passed its packaged smoke test (`frozen=true`, Tcl 8.6.15, language switch, Windows tray backend and executable icon). Interactive GUI/tray and real priority rollback still need validation. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
 
 ## License
 

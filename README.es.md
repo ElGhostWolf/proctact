@@ -1,15 +1,17 @@
 # ProcTact
 
-**v0.6.0-alpha | Smart, reversible Windows performance assistant**
+[English](README.md) · **v0.6.0-alpha** · Windows 11 / x64 · MIT
 
-Select a game and let ProcTact measure CPU contention, apply reversible adjustments to compatible background applications, and record what changed. Local, open-source (MIT); no guaranteed FPS increase.
+ProcTact es un asistente de rendimiento local y de código abierto para Windows. Selecciona un juego para medir la competencia por CPU, ajustar temporalmente la prioridad de aplicaciones de fondo compatibles y registrar los cambios. No garantiza un aumento de FPS.
 
-## Cómo abrirlo sin CMD y crear la versión portable
+## Descargar y usar en Windows x64
 
-1. Cierra versiones anteriores. Extrae este ZIP en una carpeta nueva. Python 3.11+ es necesario para desarrollar/compilar una vez. Si falta: `winget install --id Python.Python.3.13 -e --source winget`, o [python.org](https://www.python.org/downloads/windows/).
-2. Ejecuta `setup.bat` una vez para instalar dependencias en `.venv` y correr las pruebas. **`launch.bat` abre la interfaz con pythonw y no deja una consola abierta**. Si no abre, usa `debug-launch.bat` para ver el error.
-3. Ejecuta **`build-portable.bat`** en Windows. Instala PyInstaller en la venv, corre las pruebas y construye `dist\ProcTact\ProcTact.exe` con icono propio y sin consola. El resultado incluye el intérprete y bibliotecas: otra PC Windows compatible puede usarlo sin instalar Python. Conserva toda la carpeta `dist\ProcTact` (no solo el exe); puedes comprimirla en ZIP.
-4. La compilación requiere Windows; PyInstaller no es compilador cruzado. Este repositorio contiene el código fuente. Una compilación portable de Windows x64 superó la prueba de inicio empaquetado. Descarga el ZIP desde una ejecución exitosa de Actions o Releases cuando exista una pre-release. Es un binario sin firma: no desactives protecciones del equipo si Windows lo advierte; revisa el origen y la compilación.
+[**Descargar ProcTact v0.6.0-alpha (ZIP portable)**](https://github.com/ElGhostWolf/proctact/releases/download/v0.6.0-alpha/ProcTact-windows-x64.zip) · [Notas de la versión y suma SHA-256](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha)
+
+1. Extrae todo el ZIP en una carpeta.
+2. Abre `ProcTact\ProcTact.exe` y conserva la carpeta `_internal` junto al ejecutable.
+
+No necesitas instalar Python, usar un instalador ni abrir CMD. Es un binario alpha sin firma digital; no desactives las protecciones del equipo.
 
 ## Uso
 
@@ -26,6 +28,15 @@ Solo modifica prioridad CPU de procesos autorizados de la misma cuenta y verific
 
 Configuración, perfiles, journal y último informe están en `%LOCALAPPDATA%\ProcTact`; el archivo de recuperación contiene rutas locales y no se comparte. El informe exportado omite rutas completas/PIDs, pero revisa nombres de procesos y archivos antes de compartir. No hay cuentas ni telemetría remota.
 
+## Desarrollo y compilación desde el código fuente
+
+Estos pasos solo son necesarios para desarrollar o compilar, no para utilizar el ZIP portable:
+
+1. Instala Python 3.11+ (se recomienda Python 3.13 x64) desde [python.org](https://www.python.org/downloads/windows/).
+2. Ejecuta `setup.bat` para crear una `.venv` local, instalar dependencias y ejecutar las pruebas.
+3. Ejecuta `launch.bat` para abrir la interfaz sin consola; si falla, usa `debug-launch.bat`.
+4. Ejecuta `build-portable.bat` en Windows para compilar y probar `dist\ProcTact\ProcTact.exe`. Conserva toda la carpeta `dist\ProcTact` al distribuirla.
+
 ## CLI de solo lectura
 
 ```powershell
@@ -36,9 +47,9 @@ Configuración, perfiles, journal y último informe están en `%LOCALAPPDATA%\Pr
 
 Ejemplos sintéticos: no son benchmarks reales. CPU normalizada por núcleos lógicos; memoria disponible del sistema/RSS, no RAM liberable; E/S no equivale necesariamente a disco físico. FPS = 1000 / media de tiempo de cuadro; 1% low = 1000 / media del 1% más lento; P99 por rango más cercano; proporción >50 ms. Según la columna, PresentMon puede medir cuadros presentados y no nativos.
 
-## Validation
+## Validación
 
-32 pruebas automatizadas superadas en Linux, incluidas política inteligente, perfiles, informes, prioridades simuladas, journal y restauración, filtrado, comparación e icono de marca. Importación de GUI verificada. La compilación portable de Windows x64 superó su prueba empaquetada (Tcl 8.6.15, selector de idioma, backend de bandeja e icono). Falta validar la GUI, bandeja y restauración en uso real. No hay resultados de FPS reales.
+32 pruebas automatizadas superadas en Linux y [Windows CI](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088), incluidas política inteligente, perfiles, informes, prioridades simuladas, journal y restauración, filtrado, comparación e icono de marca. Importación de GUI verificada. La compilación portable de Windows x64 superó su prueba empaquetada (Tcl 8.6.15, selector de idioma, backend de bandeja e icono). Falta validar la GUI, bandeja y restauración en uso real. No hay resultados de FPS reales.
 
 References: [PresentMon](https://github.com/GameTechDev/PresentMon), [psutil](https://github.com/giampaolo/psutil), [PyInstaller](https://pyinstaller.org/en/stable/), [pystray](https://pystray.readthedocs.io/en/latest/usage.html), [Windows CPU scheduling priorities](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities).
 
@@ -46,4 +57,4 @@ References: [PresentMon](https://github.com/GameTechDev/PresentMon), [psutil](ht
 
 El botón **English / Español** de la cabecera cambia menús, estados, avisos, bandeja y comparación A/B. El idioma queda guardado localmente. Detén y restaura el modo antes de cambiar el idioma. Las claves JSON de exportación permanecen en inglés para mantener compatibilidad.
 
-El flujo `.github/workflows/windows.yml` permite compilar Windows x64 en GitHub Actions cuando se suba el repositorio a GitHub. Ejecuta las pruebas, compila el portátil y verifica que el binario incluya sus dependencias, Tcl, idiomas e icono. El artefacto de la ejecución incluye ZIP y SHA-256. No se publica una Release automáticamente. El flujo de GitHub Actions debe verificarse en una ejecución exitosa; la prueba empaquetada local en Windows ya fue aprobada. Para adjuntar una versión estable, valida la interfaz y restauración reales en Windows.
+El flujo `.github/workflows/windows.yml` compila Windows x64 en GitHub Actions. La [ejecución exitosa](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088) aprobó las 32 pruebas, la compilación y la prueba empaquetada. Un flujo de publicación independiente verificó el ZIP y su suma SHA-256 y los adjuntó a la [versión preliminar pública](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha). Antes de publicar una versión estable, falta validar la interfaz, bandeja y restauración reales en Windows, además de medir el rendimiento en juegos.
