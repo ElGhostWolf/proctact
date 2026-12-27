@@ -1,0 +1,49 @@
+name: Publish ProcTact v0.6.0-alpha
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0.6.0-alpha.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'ElGhostWolf/proctact' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ElGhostWolf/proctact
+    steps:
+      - name: Download tested Windows build from CI
+        run: |
+          gh run download 52144502088 --name ProcTact-Windows-x64 --dir release
+      - name: Verify archive and runtime smoke report
+        run: |
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          jq -e '.frozen == true and .platform == "nt" and .language_switch == true and .executable_icon == true and .version == "0.6.0-alpha"' proctact-smoke.json
+          unzip -t ProcTact-windows-x64.zip
+      - name: Publish prerelease without replacing existing assets
+        run: |
+          if gh release view v0.6.0-alpha >/dev/null 2>&1; then
+            echo "Release already exists; no assets were changed."
+            exit 0
+          fi
+          cat > release-notes.md <<'NOTES'
+          ## English
+          Portable Windows x64 alpha. Extract the ZIP, keep the entire ProcTact folder (including _internal), and open ProcTact.exe. No Python installation or console required. English and Spanish are available.
+          
+          32 automated Windows tests and a packaged-runtime smoke test passed. This is an early preview: real-world game optimization and recovery are not yet fully validated, and FPS gains are not guaranteed. The executable is not digitally signed.
+          
+          ## Español
+          Versión alpha portable para Windows x64. Extrae el ZIP, conserva la carpeta ProcTact completa (incluida _internal) y abre ProcTact.exe. No requiere instalar Python ni abrir CMD. Disponible en español e inglés.
+          
+          Pasaron 32 pruebas automatizadas de Windows y una prueba del ejecutable empaquetado. Es una versión preliminar: aún falta validar en juegos reales la optimización y restauración; no se garantizan aumentos de FPS. El ejecutable no tiene firma digital.
+          NOTES
+          gh release create v0.6.0-alpha release/ProcTact-windows-x64.zip release/SHA256SUMS.txt --target 4799fcdfaa40dd8132fbe4f8d4de34ecfd6d7201 --title "ProcTact v0.6.0-alpha - Windows x64 portable" --notes-file release-notes.md --prerelease --latest=false
