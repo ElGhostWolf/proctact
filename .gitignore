@@ -8,3 +8,18 @@ proctact-benchmark*.json
 build/
 dist/
 *.spec
+
+# Local validation and profile data
+validation/pre-polish/
+validation/win32-probe-*/
+validation/packaged-gui-local/
+
+# Local validation / release builds
+validation/pre-layout/
+validation/interactive-probe/
+validation/layout-*-local/
+release-build/
+release-dist/
+release-output/
+
+validation/layout-local.json

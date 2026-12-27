@@ -1,0 +1,100 @@
+{
+  "scaling_method": "Tk scaling at 96/120 DPI; Windows display settings unchanged",
+  "checks": [
+    {
+      "simulated_windows_scaling_percent": 100,
+      "tk_scaling": 1.3333333333333333,
+      "screen": [
+        1920,
+        1080
+      ],
+      "minimum_client_size": [
+        940,
+        814
+      ],
+      "normal_client_size": [
+        1090,
+        892
+      ],
+      "pages": {
+        "Optimizar": {
+          "normal_height": 162,
+          "minimum_height": 84,
+          "controls_normal": 10,
+          "controls_minimum": 10
+        },
+        "Aplicaciones": {
+          "normal_height": 530,
+          "minimum_height": 452,
+          "controls_normal": 8,
+          "controls_minimum": 8
+        },
+        "Rendimiento": {
+          "normal_height": 326,
+          "minimum_height": 248,
+          "controls_normal": 10,
+          "controls_minimum": 10
+        }
+      },
+      "rules_minimum": [
+        746,
+        532
+      ],
+      "rules_controls": 21,
+      "pressure_minimum": [
+        700,
+        256
+      ],
+      "pressure_controls": 2,
+      "passed": true
+    },
+    {
+      "simulated_windows_scaling_percent": 125,
+      "tk_scaling": 1.6683087027914612,
+      "screen": [
+        1920,
+        1080
+      ],
+      "minimum_client_size": [
+        974,
+        872
+      ],
+      "normal_client_size": [
+        1090,
+        950
+      ],
+      "pages": {
+        "Optimizar": {
+          "normal_height": 162,
+          "minimum_height": 84,
+          "controls_normal": 10,
+          "controls_minimum": 10
+        },
+        "Aplicaciones": {
+          "normal_height": 554,
+          "minimum_height": 476,
+          "controls_normal": 8,
+          "controls_minimum": 8
+        },
+        "Rendimiento": {
+          "normal_height": 345,
+          "minimum_height": 267,
+          "controls_normal": 10,
+          "controls_minimum": 10
+        }
+      },
+      "rules_minimum": [
+        778,
+        643
+      ],
+      "rules_controls": 21,
+      "pressure_minimum": [
+        700,
+        302
+      ],
+      "pressure_controls": 2,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

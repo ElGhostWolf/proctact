@@ -1,60 +1,34 @@
 # ProcTact
 
-[English](README.md) · **v0.6.0-alpha** · Windows 11 / x64 · MIT
+[English](README.md) · **v0.7.0-alpha** · Windows 10/11 x64 objetivo · MIT
 
-ProcTact es un asistente de rendimiento local y de código abierto para Windows. Selecciona un juego para medir la competencia por CPU, ajustar temporalmente la prioridad de aplicaciones de fondo compatibles y registrar los cambios. No garantiza un aumento de FPS.
+Asistente de rendimiento local y de código abierto: mide presión de recursos, selecciona un juego o aplicación y aplica únicamente las reglas de fondo que autorices.
 
-## Descargar y usar en Windows x64
+## Descargar para Windows x64
 
-[**Descargar ProcTact v0.6.0-alpha (ZIP portable)**](https://github.com/ElGhostWolf/proctact/releases/download/v0.6.0-alpha/ProcTact-windows-x64.zip) · [Notas de la versión y suma SHA-256](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha)
+[**Descargar v0.7.0-alpha (ZIP portable)**](https://github.com/ElGhostWolf/proctact/releases/download/v0.7.0-alpha/ProcTact-v0.7.0-alpha-windows-x64.zip) · [Notas de la versión y SHA-256](https://github.com/ElGhostWolf/proctact/releases/tag/v0.7.0-alpha)
 
-1. Extrae todo el ZIP en una carpeta.
-2. Abre `ProcTact\ProcTact.exe` y conserva la carpeta `_internal` junto al ejecutable.
+Extrae todo el ZIP, abre `ProcTact/ProcTact.exe` y conserva `_internal` junto al EXE. No requiere instalar Python, instalador, CMD ni administrador. Es una versión **alpha sin firma digital**: no desactives las protecciones de Windows.
 
-No necesitas instalar Python, usar un instalador ni abrir CMD. Es un binario alpha sin firma digital; no desactives las protecciones del equipo.
+## Novedades de v0.7
 
-## Uso
-
-- **Optimizar:** elige un juego o programa en Aplicaciones y pulsa Activar. La biblioteca incluye aplicaciones de escritorio con rutas directas y procesos con ventanas visibles. Extrae iconos locales de archivos EXE por recursos Win32, con icono ProcTact de respaldo. No descarga logos ni ejecuta estos archivos. Si no aparece un portable, ábrelo y busca o añade su .exe.
-- **Modo inteligente** (predeterminado): requiere dos muestras consecutivas de actividad para ajustar una app compatible. La agrupación por ejecutable exige al menos 2% de CPU normalizada en esa aplicación, y CPU total ≥60% o CPU del objetivo ≥1%. Los umbrales son reglas iniciales, no un diagnóstico perfecto de cuello de botella. Si no hay presión medible no ajusta nada; un ajuste ya aplicado se mantiene mientras el juego esté abierto para evitar fluctuaciones. **Modo directo** (Aplicaciones) es la alternativa para verificar los cambios sin esperar esos umbrales; sigue limitado a las familias compatibles y las mismas protecciones.
-- **Perfiles auto:** elegir una app guarda el perfil. Cada perfil conserva sus exclusiones. Si Perfiles auto está activado, detectar otro juego guardado puede cambiar el objetivo, con restauración previa del perfil anterior. No se activa optimización sin tu confirmación. Si varios objetivos están abiertos, se conserva el actual. Es preferible usar el ejecutable real; un launcher abierto mantiene la sesión hasta que se cierre.
-- **Automático:** solo apps compatibles de fondo de tu cuenta, con prioridad Normal, pasan a Por debajo de normal: Chrome, Edge, Firefox, Brave, Opera, Vivaldi, VS Code, Notepad++, Sublime Text, Paint.NET, Inkscape, GIMP y variantes previstas. No todos los procesos. Excluye servicios, antivirus, sistema, voz, audio, grabación, launchers, anticheat y otras apps no contempladas. Puedes excluir las apps compatibles por perfil. El contador verifica la prioridad real, no sólo llamadas de ajuste. Detener y restaurar siempre desarma; al cerrar el objetivo restaura. Si ProcTact se interrumpe, reabrirlo recupera el journal pendiente. No se vuelve a armar automáticamente al reabrir.
-- **Bandeja:** botón Bandeja oculta la ventana solo después de crear el icono del área de notificaciones. Clic derecho: Abrir ProcTact, Detener y restaurar, Salir. El monitor sigue ejecutándose, con intervalo más lento y sin redibujar la UI mientras está oculta. El botón X realmente cierra y restaura (no oculta).
-- **Informe:** al terminar una sesión activa, guarda un resumen local (duración, CPU media, RAM disponible, máximo de ajustes verificados, nombres y eventos). Si había mediciones previas del mismo juego sin activar, se incluyen como referencia; si no, se indican como ausentes. Es una descripción, no evidencia causal ni medición de FPS. Rendimiento → Último informe exporta el último resumen. Exportar sesión guarda muestras recientes. Comparar dos CSV PresentMon de la misma escena, duración, configuración y estado de energía para métricas FPS; repite varias veces. No hay captura FPS incorporada.
-
-## Seguridad y privacidad
-
-Solo modifica prioridad CPU de procesos autorizados de la misma cuenta y verifica la restauración. No cierra ni suspende procesos, instala drivers, desactiva Defender, cambia servicios, modifica pagefile/registro ni inyecta código. Prioridad CPU no libera RAM ni limita disco. Journal duradero antes del ajuste, identidad de proceso (PID/fecha/ruta/usuario), prioridad original verificada y no sobrescribe cambios externos. Si queda alguna restauración pendiente, pulsa Restaurar/reabre; no borres el journal. Una sola instancia controla ajustes. No requiere administrador ni arranca automáticamente.
-
-Configuración, perfiles, journal y último informe están en `%LOCALAPPDATA%\ProcTact`; el archivo de recuperación contiene rutas locales y no se comparte. El informe exportado omite rutas completas/PIDs, pero revisa nombres de procesos y archivos antes de compartir. No hay cuentas ni telemetría remota.
-
-## Desarrollo y compilación desde el código fuente
-
-Estos pasos solo son necesarios para desarrollar o compilar, no para utilizar el ZIP portable:
-
-1. Instala Python 3.11+ (se recomienda Python 3.13 x64) desde [python.org](https://www.python.org/downloads/windows/).
-2. Ejecuta `setup.bat` para crear una `.venv` local, instalar dependencias y ejecutar las pruebas.
-3. Ejecuta `launch.bat` para abrir la interfaz sin consola; si falla, usa `debug-launch.bat`.
-4. Ejecuta `build-portable.bat` en Windows para compilar y probar `dist\ProcTact\ProcTact.exe`. Conserva toda la carpeta `dist\ProcTact` al distribuirla.
-
-## CLI de solo lectura
-
-```powershell
-.\.venv\Scripts\python.exe -m proctact monitor --target "C:\Games\MyGame\Game.exe" --duration 30 --out session.json
-.\.venv\Scripts\python.exe -m proctact compare examples/before.csv examples/after.csv --out comparison.json
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-Ejemplos sintéticos: no son benchmarks reales. CPU normalizada por núcleos lógicos; memoria disponible del sistema/RSS, no RAM liberable; E/S no equivale necesariamente a disco físico. FPS = 1000 / media de tiempo de cuadro; 1% low = 1000 / media del 1% más lento; P99 por rango más cercano; proporción >50 ms. Según la columna, PresentMon puede medir cuadros presentados y no nativos.
+- Categorías ampliadas (comunicación, periféricos/RGB, launchers secundarios, nube/música/correo) con opt-in y reglas por ruta exacta: intacta, prioridad CPU o cierre limpio. Las nuevas categorías quedan intactas por defecto.
+- Confirmación separada antes de WM_CLOSE, timeout configurable sin terminación forzada, reapertura voluntaria de salidas observadas. No recupera documentos ni sesiones.
+- Protección de servicios, tokens elevados, cuentas/sesiones distintas, árbol del objetivo y launcher activo. Si no es posible comprobar seguridad, no actúa.
+- RAM disponible, porcentaje de uso, consumidores de CPU/RSS, tres presets Smart y umbrales personalizados.
+- Dashboard compacto, acciones por app, biblioteca más limpia, tarjetas A/B, tamaño mínimo calculado; al reducir ventana, la tabla se encoge con scroll y los botones inferiores permanecen visibles.
+- El journal de prioridades original y su formato de restauración se conservan.
 
 ## Validación
 
-32 pruebas automatizadas superadas en Linux y [Windows CI](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088), incluidas política inteligente, perfiles, informes, prioridades simuladas, journal y restauración, filtrado, comparación e icono de marca. Importación de GUI verificada. La compilación portable de Windows x64 superó su prueba empaquetada (Tcl 8.6.15, selector de idioma, backend de bandeja e icono). Falta validar la GUI, bandeja y restauración en uso real. No hay resultados de FPS reales.
+67 pruebas automatizadas aprobadas en Windows 11 x64. Con ventanas desechables en Windows 11 se confirmó Normal → Por debajo de normal → Normal, recuperación al salir del objetivo o cerrar ProcTact, WM_CLOSE sin terminación forzada, timeout dejando viva una app que rechazó el cierre y reapertura mediante un PID nuevo. También se verificó el uso desde la interfaz portable.
 
-References: [PresentMon](https://github.com/GameTechDev/PresentMon), [psutil](https://github.com/giampaolo/psutil), [PyInstaller](https://pyinstaller.org/en/stable/), [pystray](https://pystray.readthedocs.io/en/latest/usage.html), [Windows CPU scheduling priorities](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities).
+El EXE final superó la prueba de redimensionamiento en ventana normal a escalado Tk equivalente a 100% y 125% (96/120 DPI, sin modificar la configuración global de pantalla). Mínimos medidos en el equipo de prueba: 940×814 y 974×872 píxeles de área cliente; el programa calcula el mínimo según las dimensiones reales de los widgets. [Informes de validación](validation/).
 
-### Cambios en v0.6.0-alpha
+Son pruebas funcionales y de seguridad, **no una mejora de FPS o RAM medida**. Windows 10 y más combinaciones de juegos y launchers siguen pendientes. Utiliza capturas PresentMon comparables antes de atribuir mejoras.
 
-El botón **English / Español** de la cabecera cambia menús, estados, avisos, bandeja y comparación A/B. El idioma queda guardado localmente. Detén y restaura el modo antes de cambiar el idioma. Las claves JSON de exportación permanecen en inglés para mantener compatibilidad.
+## Desarrollo
 
-El flujo `.github/workflows/windows.yml` compila Windows x64 en GitHub Actions. La [ejecución exitosa](https://github.com/ElGhostWolf/proctact/actions/runs/52144502088) aprobó las 32 pruebas, la compilación y la prueba empaquetada. Un flujo de publicación independiente verificó el ZIP y su suma SHA-256 y los adjuntó a la [versión preliminar pública](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha). Antes de publicar una versión estable, falta validar la interfaz, bandeja y restauración reales en Windows, además de medir el rendimiento en juegos.
+En una carpeta nueva de Windows con Python 3.11+ ejecuta `setup.bat` y `launch.bat`. Para generar el portable, `build-portable.bat`. Pruebas: `python -m unittest discover -s tests -v` en la venv. Prueba de layout: `python portable_entry.py --layout-check validation/layout-local.json`.
+
+Los perfiles y journals permanecen locales. No ejecutes dos versiones simultáneamente ni borres un journal pendiente. Guarda tu trabajo y revisa cada cierre antes de confirmarlo. [Arquitectura y límites](CAMBIOS_v0.7.md) · [Seguridad](SECURITY.md) · [Licencia](LICENSE). La [v0.6.0-alpha](https://github.com/ElGhostWolf/proctact/releases/tag/v0.6.0-alpha) sigue disponible.

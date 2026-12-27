@@ -43,10 +43,18 @@ class WindowsBackend:
         self.owner=psutil.Process().username().casefold()
         self.own_pid=os.getpid()
         self.system_root=os.environ.get('SystemRoot',r'C:\Windows')
+        self.safety=None;self.protected_paths=()
     def inspect(self,pid):
         p=psutil.Process(pid)
         return p,p.create_time(),p.exe(),p.username().casefold(),p.nice()
     def set_priority(self,p,value):p.nice(value)
+    def prepare_safety(self,target):
+        from .windows_safety import WindowsSafety
+        if self.safety is None:self.safety=WindowsSafety()
+        self.safety.refresh(target)
+    def can_adjust(self,pid,started,path,target):
+        return bool(self.safety and self.safety.allowed(pid,started,path,target,protected_paths=self.protected_paths))
+
 
 class Journal:
     def __init__(self,path):
@@ -147,6 +155,7 @@ class Boost:
             self.attempted.clear()
             if not self.restore_all():self.armed=False
             return
+        safety_prepared=False
         live={(r['pid'],executable_key(r['path'])) for r in sample['processes']}
         for key,e in list(self.journal.entries.items()):
             if (e.pid,executable_key(e.path)) not in live or executable_key(e.path) not in self.selected:self.restore_one(key)
@@ -159,6 +168,12 @@ class Boost:
                 if executable_key(path)!=keypath or owner!=self.backend.owner:continue
                 e=Entry(pid,started,path,r['name'],self.backend.normal,self.backend.below)
                 if e.key in self.attempted or e.key in self.journal.entries or current!=self.backend.normal:continue
+                if hasattr(self.backend,'prepare_safety') and not safety_prepared:
+                    self.backend.prepare_safety(self.target);safety_prepared=True
+                if hasattr(self.backend,'can_adjust') and not self.backend.can_adjust(pid,started,path,self.target):continue
+                # Recheck process identity and priority after the safety scan.
+                p,again,actual,account,current=self.backend.inspect(pid)
+                if again!=started or executable_key(actual)!=keypath or account!=self.backend.owner or current!=self.backend.normal:continue
                 self.attempted.add(e.key)
                 self.journal.add(e)  # durable before touching priority
                 try:self.backend.set_priority(p,self.backend.below);self.note(f'{e.name}: Normal → Por debajo de normal.')

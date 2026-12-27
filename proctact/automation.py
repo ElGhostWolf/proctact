@@ -17,6 +17,7 @@ AUTO_APPS={
     'notepad++.exe':'Notepad++','sublime_text.exe':'Sublime Text','paintdotnet.exe':'Paint.NET',
     'inkscape.exe':'Inkscape','gimp.exe':'GIMP',
 }
+OBSOLETE_NAMES={'iediag.exe','iexplore.exe','mplayer2.exe','gethelp.exe','tabtip.exe','wordpad.exe','write.exe','mshta.exe','rundll32.exe','control.exe','msoadfsb.exe','msoasb.exe','msoxmled.exe','msohtmed.exe','msohevi.exe','msosync.exe','officec2rclient.exe','officeclicktorun.exe','integratedoffice.exe','msoia.exe','msoev.exe'}
 HELPER_TOKENS=('service','daemon','updater','update.exe','uninstall','unins','crashpad','crashreport','helper','agent.exe','install.exe','setup.exe','telemetry')
 
 
@@ -42,8 +43,13 @@ def visible_app_pids():
     return found
 
 
+def internal_app_name(value):
+    name=ntpath.basename((value or '').strip()).casefold()
+    if not name.endswith('.exe'):name+='.exe'
+    return name in OBSOLETE_NAMES
+
 def safe_target(path):
-    return bool(path) and not protected(path) and not any(t in ntpath.basename(path).casefold() for t in HELPER_TOKENS)
+    return bool(path) and not protected(path) and not internal_app_name(path) and not any(t in ntpath.basename(path).casefold() for t in HELPER_TOKENS)
 
 
 def user_app_list(entries,rows,visible_pids,saved=()):
@@ -52,7 +58,7 @@ def user_app_list(entries,rows,visible_pids,saved=()):
     active={executable_key(r.get('path','')) for r in rows if r.get('path')}
     out=[]
     for e in entries:
-        if not safe_target(e.path):continue
+        if internal_app_name(e.name) or not safe_target(e.path):continue
         key=executable_key(e.path)
         # Resolved installed entries or actual app windows; saved and manually assigned targets remain available.
         if e.source!='En ejecución' or key in visible or key in saved_keys:

@@ -1,0 +1,33 @@
+{
+  "non_elevated": true,
+  "priority_lowered_actual": true,
+  "priority_stop_restore": true,
+  "fresh_instance_journal_recovery": true,
+  "target_exit_restore": true,
+  "wm_close_real_exit": true,
+  "target_unmodified": true,
+  "reopen_real_new_process": true,
+  "timeout_no_forced_termination": true,
+  "tk_gui_widgets_actual": true,
+  "gui_profile_isolated": true,
+  "all_checks_passed": true,
+  "disposable_processes_remaining": 0,
+  "test_priority_journal_empty": true,
+  "actual_gui_close_restored_normal": true,
+  "remaining_test_windows": 0,
+  "os": "Windows 11 x64",
+  "unit_tests_passed": 67,
+  "packaged_gui_opened_and_closed_normally": true,
+  "gameplay_fps_benchmark_performed": false,
+  "packaged_smoke": {
+    "version": "0.7.0-alpha-dev",
+    "platform": "nt",
+    "frozen": true,
+    "tcl_version": "8.6.15",
+    "psutil": "7.2.2",
+    "pillow": "13.0.0",
+    "language_switch": true,
+    "tray_backend": "pystray._win32",
+    "executable_icon": true
+  }
+}

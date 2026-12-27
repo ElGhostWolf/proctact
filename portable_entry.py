@@ -25,4 +25,7 @@ def smoke(path):
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='--smoke-check':smoke(sys.argv[2])
+    elif len(sys.argv)==3 and sys.argv[1]=='--layout-check':
+        from proctact.layout_check import run_checks
+        run_checks(sys.argv[2])
     else:run()

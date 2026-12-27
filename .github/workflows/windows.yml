@@ -45,14 +45,68 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Compress-Archive -Path 'dist/ProcTact' -DestinationPath 'ProcTact-windows-x64.zip'
-          $hash = Get-FileHash 'ProcTact-windows-x64.zip' -Algorithm SHA256
-          "$($hash.Hash.ToLower())  ProcTact-windows-x64.zip" | Set-Content -Encoding ascii 'SHA256SUMS.txt'
+          $version = python -c "from proctact import __version__; print(__version__)"
+          if ($version -notmatch '^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$') { throw 'Unexpected version' }
+          $archive = "ProcTact-v$version-windows-x64.zip"
+          Compress-Archive -Path 'dist/ProcTact' -DestinationPath $archive
+          $hash = Get-FileHash $archive -Algorithm SHA256
+          "$($hash.Hash.ToLower())  $archive" | Set-Content -Encoding ascii 'SHA256SUMS.txt'
       - uses: actions/upload-artifact@v7
         with:
           name: ProcTact-Windows-x64
           path: |
-            ProcTact-windows-x64.zip
+            ProcTact-v*-windows-x64.zip
             SHA256SUMS.txt
             proctact-smoke.json
           if-no-files-found: error
+
+
+  publish_v070_alpha:
+    # One-time intentional release: only the explicitly marked main commit.
+    if: github.repository == 'ElGhostWolf/proctact' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.7.0-alpha]')
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ProcTact-Windows-x64
+          path: release
+      - name: Verify release artifact and build smoke
+        run: |
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          jq -e '.version == "0.7.0-alpha" and .platform == "nt" and .frozen == true and .language_switch == true and .executable_icon == true' proctact-smoke.json
+          unzip -t ProcTact-v0.7.0-alpha-windows-x64.zip > /dev/null
+      - name: Publish alpha without overwriting existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v0.7.0-alpha >/dev/null 2>&1; then
+            echo "Release already exists; no assets changed."
+            exit 0
+          fi
+          cat > release-notes.md <<'NOTES'
+          ## English
+          Windows x64 portable alpha. Extract the entire ZIP, keep _internal beside ProcTact.exe, then open ProcTact.exe. No Python or CMD required.
+
+          New opt-in categories, per-app rules, graceful WM_CLOSE with separate confirmation and explicit reopen, RAM pressure monitoring and Smart presets. Bottom controls are anchored; the scrollable list shrinks when resizing.
+
+          67 automated tests passed on Windows; local Windows 11 disposable-window tests confirmed graceful close, timeout without forced termination, reopen and CPU priority rollback. The local packaged layout was validated in normal windows at Tk-equivalent 100% and 125% scaling. GitHub Actions independently builds and smoke-tests the downloadable ZIP.
+
+          Unsigned alpha: do not disable Windows security protections. No measured FPS or RAM improvement is claimed; evaluate matched PresentMon captures. Windows 10 and other game/launcher combinations remain unverified.
+
+          ## Español
+          Alpha portable para Windows x64. Extrae todo el ZIP, conserva _internal junto a ProcTact.exe y abre el ejecutable. No requiere Python ni CMD.
+
+          Nuevas categorías opt-in, reglas por aplicación, cierre limpio WM_CLOSE con confirmación y reapertura voluntaria, monitor de presión de RAM y presets Smart. Los controles inferiores quedan anclados y la tabla se encoge con scroll.
+
+          67 pruebas automatizadas aprobadas en Windows; las pruebas locales de ventanas desechables en Windows 11 confirmaron cierre, timeout sin forzar, reapertura y restauración de prioridad. El EXE local superó el redimensionamiento normal a escalado Tk equivalente al 100% y 125%. GitHub Actions compila y comprueba el ZIP descargable.
+
+          Alpha sin firma: no desactives las protecciones de Windows. Todavía no se ha medido mejora de FPS o RAM en juegos; usa capturas PresentMon comparables. Windows 10 y otras combinaciones de juegos y launchers quedan pendientes.
+          NOTES
+          gh release create v0.7.0-alpha release/ProcTact-v0.7.0-alpha-windows-x64.zip release/SHA256SUMS.txt --target "$GITHUB_SHA" --title "ProcTact v0.7.0-alpha - Windows x64 portable" --notes-file release-notes.md --prerelease --latest=false

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
 import psutil
+from .resource_pressure import memory_fields
 
 
 def executable_key(path: str) -> str:
@@ -79,7 +80,7 @@ class Sampler:
         mem = psutil.virtual_memory()
         rows.sort(key=lambda r: (r['cpu_percent'] if r['cpu_percent'] is not None else -1, r['rss_mib']), reverse=True)
         return {'timestamp': datetime.now(timezone.utc).isoformat(), 'cpu_percent': psutil.cpu_percent(interval=None),
-                'memory_available_mib': round(mem.available / 1048576, 1), 'memory_total_mib': round(mem.total / 1048576, 1),
+                **memory_fields(mem.available,mem.total),
                 'target_running': any(r['target'] for r in rows), 'target_selected': bool(key),
                 'skipped_processes': inaccessible, 'processes': rows}
 

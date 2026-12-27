@@ -1,0 +1,15 @@
+{
+  "interactive_portable_gui": true,
+  "close_confirmed": true,
+  "reopen_confirmed": true,
+  "priority_before": "Normal",
+  "priority_during": "BelowNormal",
+  "priority_after": "Normal",
+  "verified_changes_peak": 1,
+  "target_priority": "Normal",
+  "journal_empty": true,
+  "original_profile_restored": true,
+  "probe_processes_remaining": 0,
+  "layout_issue": "Original nonmaximized controls clipped; v0.7.0-alpha layout fix verified separately.",
+  "reopen_created_new_pid": true
+}

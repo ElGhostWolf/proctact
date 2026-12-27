@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo ProcTact 0.6 alpha - solo instala dependencias en .venv local.
+echo ProcTact 0.7 alpha - solo instala dependencias en .venv local.
 echo Requiere Python 3.11 o posterior y conexion a PyPI.
 if exist ".venv\Scripts\python.exe" goto install
 py -c "import sys; sys.exit(0 if sys.version_info >= (3,11) else 1)" >nul 2>&1
