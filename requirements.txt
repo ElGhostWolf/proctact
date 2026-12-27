@@ -1,0 +1,3 @@
+psutil>=6.0,<8.0
+Pillow>=11,<14
+pystray>=0.19.5,<0.20; platform_system == 'Windows'

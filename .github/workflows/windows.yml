@@ -1,0 +1,58 @@
+name: Test and build Windows portable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: 'x64'
+      - name: Install build requirements
+        run: python -m pip install -r build-requirements.txt
+      - name: Run tests (mock priority changes only)
+        run: python -m unittest discover -s tests -v
+      - name: Build portable application
+        run: python -m PyInstaller --noconfirm --onedir --windowed --name ProcTact --icon assets/ProcTact.ico --hidden-import pystray._win32 portable_entry.py
+      - name: Smoke test bundled runtime, locale, tray import and icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = Join-Path $env:RUNNER_TEMP 'proctact-smoke.json'
+          $exe = Join-Path $PWD 'dist\ProcTact\ProcTact.exe'
+          $process = Start-Process -FilePath $exe -ArgumentList @('--smoke-check', ('"' + $report + '"')) -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or -not (Test-Path $report)) { throw 'Packaged executable failed smoke test' }
+          $check = Get-Content $report -Raw | ConvertFrom-Json
+          if (-not $check.frozen -or $check.platform -ne 'nt' -or -not $check.language_switch -or -not $check.executable_icon) { throw 'Unexpected smoke test result' }
+          Get-Content $report
+          Copy-Item $report ./proctact-smoke.json
+      - name: Create downloadable portable archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Compress-Archive -Path 'dist/ProcTact' -DestinationPath 'ProcTact-windows-x64.zip'
+          $hash = Get-FileHash 'ProcTact-windows-x64.zip' -Algorithm SHA256
+          "$($hash.Hash.ToLower())  ProcTact-windows-x64.zip" | Set-Content -Encoding ascii 'SHA256SUMS.txt'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ProcTact-Windows-x64
+          path: |
+            ProcTact-windows-x64.zip
+            SHA256SUMS.txt
+            proctact-smoke.json
+          if-no-files-found: error
